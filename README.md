@@ -1,4 +1,9 @@
-# fallacy-detector
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/banner/fallacy-detector-readme-1280x320-dark.png">
+  <img src="brand/banner/fallacy-detector-readme-1280x320.png" alt="Fallacy Detector: Listens to live audio and flags logical fallacies as they happen." width="100%">
+</picture>
+
+# Fallacy Detector
 
 Real-time CLI tool that listens to audio, transcribes it, and flags logical fallacies as they happen.
 
@@ -64,3 +69,7 @@ Definitions and examples: [docs/fallacies.md](docs/fallacies.md)
 - [Config reference](docs/config.md) — all config options
 - [Fallacies](docs/fallacies.md) — what's detected and how
 - [Extending](docs/extending.md) — adding providers and fallacies
+
+---
+
+<sub>**AN OAT TOOL** from [Owen's Applied Thinking](https://owensappliedthinking.com/): *Where reasoning meets the real world.*</sub>
