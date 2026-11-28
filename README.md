@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/banner/fallacy-detector-readme-1280x320-dark.png">
+  <img src="brand/banner/fallacy-detector-readme-1280x320.png" alt="Fallacy Detector: Listens to live audio and flags logical fallacies as they happen." width="100%">
+</picture>
+
 # fallacy-detector
 
 Real-time CLI tool that listens to audio, transcribes it, and flags logical fallacies as they happen.
