@@ -21,8 +21,7 @@ def resolve_env(value: str) -> str:
     return value
 
 
-def build_stt(cfg: dict):
-    provider = cfg.get("provider", "whisper-local")
+def build_stt(provider: str, cfg: dict, sample_rate: int = 16000):
     if provider == "whisper-local":
         from adapters.stt.whisper_local import WhisperLocalAdapter
         return WhisperLocalAdapter(model_size=cfg.get("model_size", "tiny"))
@@ -31,6 +30,13 @@ def build_stt(cfg: dict):
         return OpenAIWhisperAdapter(
             api_key=resolve_env(cfg["api_key"]),
             model=cfg.get("model", "whisper-1"),
+        )
+    elif provider == "groq":
+        from adapters.stt.groq_whisper import GroqWhisperAdapter
+        return GroqWhisperAdapter(
+            api_key=resolve_env(cfg.get("api_key", "${GROQ_API_KEY}")),
+            model=cfg.get("model", "whisper-large-v3-turbo"),
+            sample_rate=sample_rate,
         )
     else:
         print(f"Unknown STT provider: {provider}", file=sys.stderr)
@@ -88,6 +94,15 @@ def build_source(args, pipeline_cfg: dict):
     elif source == "mic":
         from transport.microphone import MicrophoneAudioSource
         return MicrophoneAudioSource(chunk_seconds=chunk_seconds, sample_rate=sample_rate)
+    elif source == "phone":
+        from transport.phone_client import PhoneClientAudioSource
+        phone_cfg = pipeline_cfg.get("phone", {})
+        return PhoneClientAudioSource(
+            host=phone_cfg.get("host", "0.0.0.0"),
+            port=phone_cfg.get("port", 8765),
+            chunk_seconds=chunk_seconds,
+            sample_rate=sample_rate,
+        )
     else:
         print(f"Unknown source: {source}", file=sys.stderr)
         sys.exit(1)
@@ -96,21 +111,28 @@ def build_source(args, pipeline_cfg: dict):
 def main() -> None:
     parser = argparse.ArgumentParser(description="Real-time logical fallacy detector")
     parser.add_argument("--config", default="config.yaml")
-    parser.add_argument("--source", choices=["file", "stream", "youtube", "mic"], default="mic")
+    parser.add_argument("--source", choices=["file", "stream", "youtube", "mic", "phone"], default="mic")
     parser.add_argument("--file", help="Path to audio file (with --source file)")
     parser.add_argument("--url", help="URL for --source stream or youtube")
     parser.add_argument("--realtime", action="store_true", help="Classify each chunk as it arrives instead of waiting for the full transcript")
     parser.add_argument("--llm", help="LLM profile to use, e.g. ollama or anthropic (overrides config default)")
+    parser.add_argument("--stt", help="STT profile to use, e.g. whisper-local or groq (overrides config default)")
     args = parser.parse_args()
 
     config = load_config(args.config)
     pipeline_cfg = config.get("pipeline", {})
-    llm_cfg = config.get("llm", {})
-    provider = args.llm or llm_cfg.get("default", "ollama")
-    profile = llm_cfg.get(provider, {})
+    sample_rate = pipeline_cfg.get("sample_rate", 16000)
 
-    stt = build_stt(config.get("stt", {}))
-    llm = build_llm(provider, profile)
+    stt_cfg = config.get("stt", {})
+    stt_provider = args.stt or stt_cfg.get("default", "whisper-local")
+    stt_profile = stt_cfg.get(stt_provider, {})
+
+    llm_cfg = config.get("llm", {})
+    llm_provider = args.llm or llm_cfg.get("default", "ollama")
+    llm_profile = llm_cfg.get(llm_provider, {})
+
+    stt = build_stt(stt_provider, stt_profile, sample_rate)
+    llm = build_llm(llm_provider, llm_profile)
     source = build_source(args, pipeline_cfg)
 
     from core.pipeline import Pipeline
@@ -128,6 +150,9 @@ def main() -> None:
             pipeline.run_batch()
     except KeyboardInterrupt:
         print("\nStopped.")
+    except Exception as e:
+        print(f"\nFatal error: {type(e).__name__}: {e}", file=sys.stderr)
+        raise
 
 
 if __name__ == "__main__":

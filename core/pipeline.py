@@ -36,14 +36,19 @@ class Pipeline:
         self._stop = threading.Event()
 
     def run(self) -> None:
-        _err("Listening... (Ctrl+C to stop)")
-        for chunk in self._source.chunks():
-            if self._stop.is_set():
-                break
-            transcript = self._stt.transcribe(chunk)
-            if transcript:
-                _err(f"  > {transcript}")
-                threading.Thread(target=self._classify, args=(transcript,), daemon=True).start()
+        _err("Listening (waiting for audio)…")
+        try:
+            for chunk in self._source.chunks():
+                if self._stop.is_set():
+                    break
+                transcript = self._stt.transcribe(chunk)
+                if transcript:
+                    print(".", end="", file=sys.stderr, flush=True)
+                    threading.Thread(target=self._classify, args=(transcript,), daemon=True).start()
+        except BaseException as e:
+            _err(f"\nrun() exited with {type(e).__name__}: {e}")
+            raise
+        _err("\nStream ended.")
 
     def run_batch(self) -> None:
         chunks: list[str] = []
@@ -88,19 +93,16 @@ class Pipeline:
                 print(str(result), flush=True)
 
     def _classify(self, transcript: str) -> None:
-        t0 = time.monotonic()
         try:
             result = self._llm.classify(transcript, list(self._context))
         except Exception as e:
-            _err(f"Error: {e}")
+            _err(f"\nError: {e}")
             self._stop.set()
             return
 
-        elapsed = time.monotonic() - t0
-        _err(f"  ({elapsed:.1f}s)")
         self._context.append(transcript)
         if result:
             key = f"{result.name}:{result.trigger_phrase.lower()}"
             if key not in self._seen:
                 self._seen.append(key)
-                print(str(result), flush=True)
+                print(f"\n{result}", flush=True)

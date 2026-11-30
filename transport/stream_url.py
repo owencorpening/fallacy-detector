@@ -43,5 +43,13 @@ class StreamURLAudioSource(AudioSource):
         try:
             for frame in container.decode(audio=0):
                 yield from _drain(frame)
+            # flush resampler
+            yield from _drain(None)
         finally:
             container.close()
+
+        # yield final partial chunk if any audio remains
+        if buf:
+            combined = np.concatenate(buf)
+            if len(combined):
+                yield combined

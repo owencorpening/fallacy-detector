@@ -1,9 +1,15 @@
 stt:
-  provider: whisper-local
-  model_size: tiny   # tiny | base | small | medium | large
+  default: groq
+
+  whisper-local:
+    model_size: tiny   # tiny | base | small | medium | large
+
+  groq:
+    model: whisper-large-v3-turbo   # whisper-large-v3 | whisper-large-v3-turbo | distil-whisper-large-v3-en
+    api_key: ${GROQ_API_KEY}
 
 llm:
-  default: ollama
+  default: anthropic
 
   ollama:
     model: llama3.2
@@ -17,3 +23,6 @@ pipeline:
   chunk_seconds: 15
   context_window: 3   # number of previous chunks included in LLM context
   sample_rate: 16000
+  phone:
+    host: 0.0.0.0
+    port: 8765

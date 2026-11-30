@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallacy Detector</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #111;
+    color: #eee;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 24px;
+  }
+
+  h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: 0.01em; }
+
+  .fields { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 360px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  label { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  input {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: #eee;
+    font-size: 1rem;
+    padding: 11px 14px;
+    width: 100%;
+    outline: none;
+  }
+  input:focus { border-color: #666; }
+
+  #btn {
+    width: 100%;
+    max-width: 360px;
+    padding: 22px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    background: #c0392b;
+    color: #fff;
+    letter-spacing: 0.04em;
+    transition: background 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #btn:active { transform: scale(0.97); }
+  #btn.recording { background: #2c2c2c; color: #ccc; }
+  #btn:disabled { opacity: 0.4; cursor: default; }
+
+  #status {
+    font-size: 0.88rem;
+    color: #777;
+    min-height: 1.3em;
+    text-align: center;
+    max-width: 360px;
+  }
+  #status.error { color: #e74c3c; }
+  #status.ok    { color: #2ecc71; }
+
+  details { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 12px 14px; }
+  details summary { user-select: none; }
+  details code { background: #2a2a2a; border-radius: 4px; padding: 1px 5px; font-size: 0.82em; }
+</style>
+
+<h1>Fallacy Detector</h1>
+
+<div class="fields">
+  <div class="field">
+    <label for="server">Server URL</label>
+    <input id="server" type="url" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="field">
+    <label for="chunk_secs">Chunk seconds</label>
+    <input id="chunk_secs" type="number" value="5" min="1" max="60">
+  </div>
+</div>
+
+<button id="btn">Record</button>
+<div id="status">Ready</div>
+
+<details id="hint" style="display:none; max-width:360px; width:100%; color:#aaa; font-size:0.82rem; line-height:1.6;">
+  <summary style="cursor:pointer; color:#888; margin-bottom:6px;">Fix: enable HTTPS for local network</summary>
+  <p>Mobile browsers block mic access on plain HTTP. Workarounds:</p>
+  <ol style="padding-left:1.2em; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+    <li><b>Android Chrome:</b> go to <code>chrome://flags</code>, search "Insecure origins treated as secure", add <code>http://SERVER_IP:8765</code>, relaunch.</li>
+    <li><b>Any device:</b> run <code>ngrok http 8765</code> on your computer and use the HTTPS URL ngrok gives you.</li>
+    <li><b>iOS Safari:</b> no easy workaround — use ngrok.</li>
+  </ol>
+</details>
+
+<script>
+const SAMPLE_RATE = 16000;
+
+// If served from the fallacy-detector server, default to same origin.
+// If opened as a local file, leave blank for the user to fill in.
+const serverInput = document.getElementById('server');
+serverInput.value = (location.protocol !== 'file:')
+  ? location.origin
+  : 'http://192.168.x.x:8765';
+
+let audioCtx, sourceNode, processorNode, micStream;
+let buf = [], bufLen = 0, chunkSize = 0;
+let recording = false;
+
+const btn    = document.getElementById('btn');
+const status = document.getElementById('status');
+
+// Mobile browsers require HTTPS for getUserMedia on non-localhost origins.
+// Show a warning early so the user knows why the mic won't work.
+if (location.protocol === 'http:' &&
+    location.hostname !== 'localhost' &&
+    location.hostname !== '127.0.0.1') {
+  setStatus('⚠️ Mic access requires HTTPS on mobile. See instructions below.', 'error');
+  document.getElementById('hint').style.display = 'block';
+}
+
+btn.addEventListener('click', () => recording ? stop() : start());
+
+async function start() {
+  const server = serverInput.value.trim().replace(/\/$/, '');
+  chunkSize = Math.max(1, parseFloat(document.getElementById('chunk_secs').value)) * SAMPLE_RATE;
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setStatus('Microphone not available — HTTPS required on mobile.', 'error');
+    document.getElementById('hint').style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  setStatus('Requesting microphone…');
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch (err) {
+    btn.disabled = false;
+    setStatus('Microphone denied: ' + err.message, 'error');
+    return;
+  }
+  btn.disabled = false;
+
+  audioCtx    = new AudioContext({ sampleRate: SAMPLE_RATE });
+  sourceNode  = audioCtx.createMediaStreamSource(micStream);
+  // ScriptProcessorNode is deprecated but avoids requiring a separate worklet file,
+  // which would break file:// usage.
+  processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+
+  processorNode.onaudioprocess = (e) => {
+    if (!recording) return;
+    const samples = new Float32Array(e.inputBuffer.getChannelData(0)); // copy
+    buf.push(samples);
+    bufLen += samples.length;
+
+    while (bufLen >= chunkSize) {
+      const chunk = assembleChunk(chunkSize);
+      bufLen -= chunkSize;
+      sendChunk(server, chunk);
+    }
+  };
+
+  sourceNode.connect(processorNode);
+  processorNode.connect(audioCtx.destination);
+
+  recording = true;
+  btn.textContent = 'Stop';
+  btn.classList.add('recording');
+  setStatus('Recording…');
+}
+
+async function stop() {
+  recording = false;
+  processorNode?.disconnect();
+  sourceNode?.disconnect();
+  micStream?.getTracks().forEach(t => t.stop());
+  await audioCtx?.close();
+  buf = []; bufLen = 0;
+
+  btn.textContent = 'Record';
+  btn.classList.remove('recording');
+
+  const server = serverInput.value.trim().replace(/\/$/, '');
+  setStatus('Sending stop…');
+  try {
+    await fetch(`${server}/stop`, { method: 'POST' });
+    setStatus('Done — analysis running on server.', 'ok');
+  } catch {
+    setStatus('Stopped (server unreachable).', 'error');
+  }
+}
+
+function assembleChunk(size) {
+  const out = new Float32Array(size);
+  let offset = 0, remaining = size;
+  while (remaining > 0 && buf.length) {
+    const piece = buf[0];
+    const take  = Math.min(piece.length, remaining);
+    out.set(piece.subarray(0, take), offset);
+    offset    += take;
+    remaining -= take;
+    if (take === piece.length) {
+      buf.shift();
+    } else {
+      buf[0] = piece.subarray(take);
+    }
+  }
+  return out;
+}
+
+async function sendChunk(server, float32) {
+  try {
+    const res = await fetch(`${server}/chunk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: float32.buffer,
+    });
+    if (!res.ok) setStatus(`Chunk rejected: HTTP ${res.status}`, 'error');
+  } catch {
+    setStatus('Send failed — is the server running?', 'error');
+  }
+}
+
+function setStatus(msg, type = '') {
+  status.textContent = msg;
+  status.className   = type;
+}
+</script>
+</html>
