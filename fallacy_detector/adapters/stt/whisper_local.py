@@ -1,6 +1,6 @@
 import numpy as np
 from faster_whisper import WhisperModel
-from adapters.stt.base import STTAdapter
+from fallacy_detector.adapters.stt.base import STTAdapter
 
 
 class WhisperLocalAdapter(STTAdapter):

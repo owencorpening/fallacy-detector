@@ -5,7 +5,7 @@ from collections.abc import Iterator
 import numpy as np
 import sounddevice as sd
 
-from transport.base import AudioSource
+from fallacy_detector.transport.base import AudioSource
 
 
 class MicrophoneAudioSource(AudioSource):

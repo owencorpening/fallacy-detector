@@ -2,12 +2,12 @@
 
 ## Add a new LLM provider
 
-1. Create `adapters/llm/myprovider_adapter.py`:
+1. Create `fallacy_detector/adapters/llm/myprovider_adapter.py`:
 
 ```python
-from adapters.llm.base import LLMAdapter
-from core.classifier import build_prompt, parse_response
-from core.fallacies import FallacyResult
+from fallacy_detector.adapters.llm.base import LLMAdapter
+from fallacy_detector.core.classifier import build_prompt, parse_response
+from fallacy_detector.core.fallacies import FallacyResult
 
 
 class MyProviderAdapter(LLMAdapter):
@@ -21,11 +21,11 @@ class MyProviderAdapter(LLMAdapter):
         return parse_response(response.text)
 ```
 
-2. Register it in `main.py` inside `build_llm()`:
+2. Register it in `fallacy_detector/cli.py` inside `build_llm()`:
 
 ```python
 elif provider == "myprovider":
-    from adapters.llm.myprovider_adapter import MyProviderAdapter
+    from fallacy_detector.adapters.llm.myprovider_adapter import MyProviderAdapter
     return MyProviderAdapter(
         api_key=resolve_env(cfg["api_key"]),
         model=cfg.get("model", "my-default-model"),
@@ -43,11 +43,11 @@ llm:
 
 ## Add a new STT provider
 
-1. Create `adapters/stt/myprovider.py`:
+1. Create `fallacy_detector/adapters/stt/myprovider.py`:
 
 ```python
 import numpy as np
-from adapters.stt.base import STTAdapter
+from fallacy_detector.adapters.stt.base import STTAdapter
 
 
 class MySTTAdapter(STTAdapter):
@@ -60,11 +60,11 @@ class MySTTAdapter(STTAdapter):
         return result.text or ""
 ```
 
-2. Register it in `main.py` inside `build_stt()`:
+2. Register it in `fallacy_detector/cli.py` inside `build_stt()`:
 
 ```python
 elif provider == "mystt":
-    from adapters.stt.myprovider import MySTTAdapter
+    from fallacy_detector.adapters.stt.myprovider import MySTTAdapter
     return MySTTAdapter(api_key=resolve_env(cfg["api_key"]))
 ```
 
@@ -78,12 +78,12 @@ stt:
 
 ## Add a new audio source
 
-1. Create `transport/mysource.py`:
+1. Create `fallacy_detector/transport/mysource.py`:
 
 ```python
 from collections.abc import Iterator
 import numpy as np
-from transport.base import AudioSource
+from fallacy_detector.transport.base import AudioSource
 
 
 class MyAudioSource(AudioSource):
@@ -97,11 +97,11 @@ class MyAudioSource(AudioSource):
             yield self._get_next_chunk()
 ```
 
-2. Register it in `main.py` inside `build_source()`:
+2. Register it in `fallacy_detector/cli.py` inside `build_source()`:
 
 ```python
 elif source == "mysource":
-    from transport.mysource import MyAudioSource
+    from fallacy_detector.transport.mysource import MyAudioSource
     return MyAudioSource(chunk_seconds=chunk_seconds, sample_rate=sample_rate)
 ```
 
@@ -113,7 +113,7 @@ parser.add_argument("--source", choices=["file", "stream", "youtube", "mic", "my
 
 ## Add or tune fallacies
 
-All fallacy definitions live in `core/fallacies.py` in the `FALLACIES` list. Each entry is a `FallacyDefinition`:
+All fallacy definitions live in `fallacy_detector/core/fallacies.py` in the `FALLACIES` list. Each entry is a `FallacyDefinition`:
 
 ```python
 FallacyDefinition(

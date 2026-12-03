@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fallacy-detector"
+version = "0.1.0"
+description = "Flags logical fallacies in live audio, YouTube and transcripts"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Owen Corpening" }]
+dependencies = [
+    "anthropic",
+    "groq",
+    "faster-whisper",
+    "sounddevice",
+    "numpy",
+    "pyyaml",
+    "av",
+    "yt-dlp",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+fallacy-detector = "fallacy_detector.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/owencorpening/fallacy-detector"
+Issues = "https://github.com/owencorpening/fallacy-detector/issues"
+
+[tool.setuptools.packages.find]
+include = ["fallacy_detector*"]
+
+[tool.setuptools.package-data]
+fallacy_detector = ["default_config.yaml"]
+"fallacy_detector.transport.phone_client" = ["client.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

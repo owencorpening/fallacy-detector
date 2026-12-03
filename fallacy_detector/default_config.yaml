@@ -1,0 +1,28 @@
+stt:
+  default: groq
+
+  whisper-local:
+    model_size: tiny   # tiny | base | small | medium | large
+
+  groq:
+    model: whisper-large-v3-turbo   # whisper-large-v3 | whisper-large-v3-turbo | distil-whisper-large-v3-en
+    api_key: ${GROQ_API_KEY}
+
+llm:
+  default: anthropic
+
+  ollama:
+    model: llama3.2
+    base_url: http://localhost:11434
+
+  anthropic:
+    model: claude-haiku-4-5-20251001
+    api_key: ${ANTHROPIC_API_KEY}
+
+pipeline:
+  chunk_seconds: 15
+  context_window: 3   # number of previous chunks included in LLM context
+  sample_rate: 16000
+  phone:
+    host: 0.0.0.0
+    port: 8765

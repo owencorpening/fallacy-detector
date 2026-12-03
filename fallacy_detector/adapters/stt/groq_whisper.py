@@ -2,7 +2,7 @@ import io
 import wave
 import numpy as np
 from groq import Groq
-from adapters.stt.base import STTAdapter
+from fallacy_detector.adapters.stt.base import STTAdapter
 
 
 def _to_wav_bytes(audio: np.ndarray, sample_rate: int) -> bytes:

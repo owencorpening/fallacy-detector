@@ -4,8 +4,8 @@ from unittest.mock import patch, MagicMock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from transport.youtube import _resolve_audio_url, YouTubeAudioSource
-from transport.stream_url import StreamURLAudioSource
+from fallacy_detector.transport.youtube import _resolve_audio_url, YouTubeAudioSource
+from fallacy_detector.transport.stream_url import StreamURLAudioSource
 
 
 def make_ydl_mock(resolved_url: str):
@@ -34,13 +34,13 @@ def test_resolve_calls_extract_info_with_no_download():
 
 
 def test_youtube_source_is_stream_url_source():
-    with patch("transport.youtube._resolve_audio_url", return_value="https://cdn.example.com/audio.webm"):
+    with patch("fallacy_detector.transport.youtube._resolve_audio_url", return_value="https://cdn.example.com/audio.webm"):
         source = YouTubeAudioSource("https://youtube.com/watch?v=abc123")
     assert isinstance(source, StreamURLAudioSource)
 
 
 def test_youtube_source_passes_chunk_seconds():
-    with patch("transport.youtube._resolve_audio_url", return_value="https://cdn.example.com/audio.webm"):
+    with patch("fallacy_detector.transport.youtube._resolve_audio_url", return_value="https://cdn.example.com/audio.webm"):
         source = YouTubeAudioSource("https://youtube.com/watch?v=abc123", chunk_seconds=10)
     assert source._chunk_size == 10 * 16000
 

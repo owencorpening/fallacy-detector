@@ -1,5 +1,5 @@
 import yt_dlp
-from transport.stream_url import StreamURLAudioSource
+from fallacy_detector.transport.stream_url import StreamURLAudioSource
 
 
 def _resolve_audio_url(url: str) -> str:

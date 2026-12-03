@@ -12,42 +12,65 @@ Real-time CLI tool that listens to audio, transcribes it, and flags logical fall
 [AD HOMINEM 0.91] "why would we listen to her — she went bankrupt twice"
 ```
 
-Audio comes from a microphone, local file, HTTP stream, or YouTube URL. Transcription runs locally via Whisper (or OpenAI's API). Classification runs through Claude or GPT. All three are swappable via `config.yaml`.
+Audio comes from a microphone, local file, HTTP stream, or YouTube URL. By default, transcription runs on Groq's hosted Whisper and classification on Anthropic's Claude; local Whisper and a local Ollama model are the alternatives. All three are swappable via `config.yaml`.
 
 ## Quick start
 
 ```bash
+pip install fallacy-detector
+fallacy-detector --help
+export GROQ_API_KEY=gsk_...                # transcription (default: groq)
+export ANTHROPIC_API_KEY=sk-ant-...        # classification (default: anthropic)
+fallacy-detector                           # mic input, default config
+```
+
+For development, clone the repo and install it editable, with pytest:
+
+```bash
+git clone https://github.com/owencorpening/fallacy-detector.git
+cd fallacy-detector
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-ant-...
-.venv/bin/python main.py                   # mic input, default config
+.venv/bin/python -m pytest -q
 ```
 
 ## Audio sources
 
 | Source | Flag | Example |
 | ------ | ---- | ------- |
-| Microphone (default) | `--source mic` | `.venv/bin/python main.py` |
-| Local file | `--source file --file path/to/audio.wav` | `.venv/bin/python main.py --source file --file debate.mp3` |
-| HTTP stream | `--source stream --url <url>` | `.venv/bin/python main.py --source stream --url http://...` |
-| YouTube | `--source youtube --url <url>` | `.venv/bin/python main.py --source youtube --url https://youtu.be/...` |
+| Microphone (default) | `--source mic` | `fallacy-detector` |
+| Local file | `--source file --file path/to/audio.wav` | `fallacy-detector --source file --file debate.mp3` |
+| HTTP stream | `--source stream --url <url>` | `fallacy-detector --source stream --url http://...` |
+| YouTube | `--source youtube --url <url>` | `fallacy-detector --source youtube --url https://youtu.be/...` |
 
 ## Configuration
 
-All options live in `config.yaml`. The defaults use local Whisper (`tiny` model) and Anthropic Claude Haiku — fast and free-tier friendly.
+All options live in `config.yaml`. `fallacy-detector` reads `./config.yaml` if there is one in the current folder, otherwise the default config that ships with the package; `--config path/to/file.yaml` picks another. The defaults are `groq` for transcription (model `whisper-large-v3-turbo`) and `anthropic` for classification (model `claude-haiku-4-5-20251001`), so both `GROQ_API_KEY` and `ANTHROPIC_API_KEY` must be set. Use `--stt whisper-local` or `--llm ollama` to run either step locally instead.
 
 ```yaml
 stt:
-  provider: whisper-local   # whisper-local | openai-whisper
-  model_size: tiny
+  default: groq
+
+  whisper-local:
+    model_size: tiny   # tiny | base | small | medium | large
+
+  groq:
+    model: whisper-large-v3-turbo   # whisper-large-v3 | whisper-large-v3-turbo | distil-whisper-large-v3-en
+    api_key: ${GROQ_API_KEY}
 
 llm:
-  provider: anthropic       # anthropic | openai
-  model: claude-haiku-4-5-20251001
-  api_key: ${ANTHROPIC_API_KEY}
+  default: anthropic
+
+  ollama:
+    model: llama3.2
+    base_url: http://localhost:11434
+
+  anthropic:
+    model: claude-haiku-4-5-20251001
+    api_key: ${ANTHROPIC_API_KEY}
 
 pipeline:
-  chunk_seconds: 5
-  context_window: 3
+  chunk_seconds: 15
+  context_window: 3   # number of previous chunks included in LLM context
   sample_rate: 16000
 ```
 

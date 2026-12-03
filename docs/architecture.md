@@ -12,18 +12,18 @@ The pipeline pulls fixed-length audio chunks from a source, transcribes each chu
 
 ## Components
 
-### Transport layer (`transport/`)
+### Transport layer (`fallacy_detector/transport/`)
 
 Audio sources implement `AudioSource.chunks()`, which yields `float32` 16 kHz mono NumPy arrays. Four sources ship out of the box:
 
 | Class | File | Description |
 |-------|------|-------------|
-| `MicrophoneAudioSource` | `transport/microphone.py` | Live mic via `sounddevice` |
-| `FileAudioSource` | `transport/file.py` | Local audio file |
-| `StreamURLAudioSource` | `transport/stream_url.py` | HTTP audio stream |
-| `YouTubeAudioSource` | `transport/youtube.py` | YouTube URL via `yt-dlp` |
+| `MicrophoneAudioSource` | `fallacy_detector/transport/microphone.py` | Live mic via `sounddevice` |
+| `FileAudioSource` | `fallacy_detector/transport/file.py` | Local audio file |
+| `StreamURLAudioSource` | `fallacy_detector/transport/stream_url.py` | HTTP audio stream |
+| `YouTubeAudioSource` | `fallacy_detector/transport/youtube.py` | YouTube URL via `yt-dlp` |
 
-### STT adapters (`adapters/stt/`)
+### STT adapters (`fallacy_detector/adapters/stt/`)
 
 `STTAdapter.transcribe(chunk: np.ndarray) → str` — takes a chunk, returns a transcript string (empty string if nothing audible).
 
@@ -32,7 +32,7 @@ Audio sources implement `AudioSource.chunks()`, which yields `float32` 16 kHz mo
 | `WhisperLocalAdapter` | `faster-whisper` | Runs on-device; default |
 | `OpenAIWhisperAdapter` | `openai` | Calls the Whisper API |
 
-### LLM adapters (`adapters/llm/`)
+### LLM adapters (`fallacy_detector/adapters/llm/`)
 
 `LLMAdapter.classify(transcript, context) → FallacyResult | None` — sends the transcript plus recent context to the model and returns a parsed result or `None` if clean.
 
@@ -41,7 +41,7 @@ Audio sources implement `AudioSource.chunks()`, which yields `float32` 16 kHz mo
 | `AnthropicAdapter` | `anthropic` | Uses Claude; default |
 | `OpenAIAdapter` | `openai` | Uses GPT models |
 
-### Core (`core/`)
+### Core (`fallacy_detector/core/`)
 
 | Module | Responsibility |
 |--------|----------------|
@@ -49,7 +49,7 @@ Audio sources implement `AudioSource.chunks()`, which yields `float32` 16 kHz mo
 | `classifier.py` | Builds the LLM prompt; parses JSON response |
 | `fallacies.py` | `FallacyDefinition` list + `FallacyResult` dataclass |
 
-### Entry point (`main.py`)
+### Entry point (`fallacy_detector/cli.py`)
 
 Parses CLI args, reads `config.yaml`, wires up the chosen source/STT/LLM, and calls `Pipeline.run()`.
 

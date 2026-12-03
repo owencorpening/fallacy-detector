@@ -1,11 +1,23 @@
-#!/usr/bin/env python3
+"""The fallacy-detector command."""
 import argparse
 import os
 import sys
+from importlib import resources
+
 import yaml
 
+LOCAL_CONFIG = "config.yaml"
 
-def load_config(path: str) -> dict:
+
+def default_config_path() -> str | None:
+    """./config.yaml if there is one, else None (the packaged default)."""
+    return LOCAL_CONFIG if os.path.isfile(LOCAL_CONFIG) else None
+
+
+def load_config(path: str | None) -> dict:
+    if path is None:
+        text = resources.files("fallacy_detector").joinpath("default_config.yaml").read_text(encoding="utf-8")
+        return yaml.safe_load(text)
     with open(path) as f:
         return yaml.safe_load(f)
 
@@ -23,16 +35,16 @@ def resolve_env(value: str) -> str:
 
 def build_stt(provider: str, cfg: dict, sample_rate: int = 16000):
     if provider == "whisper-local":
-        from adapters.stt.whisper_local import WhisperLocalAdapter
+        from fallacy_detector.adapters.stt.whisper_local import WhisperLocalAdapter
         return WhisperLocalAdapter(model_size=cfg.get("model_size", "tiny"))
     elif provider == "openai-whisper":
-        from adapters.stt.openai_whisper import OpenAIWhisperAdapter
+        from fallacy_detector.adapters.stt.openai_whisper import OpenAIWhisperAdapter
         return OpenAIWhisperAdapter(
             api_key=resolve_env(cfg["api_key"]),
             model=cfg.get("model", "whisper-1"),
         )
     elif provider == "groq":
-        from adapters.stt.groq_whisper import GroqWhisperAdapter
+        from fallacy_detector.adapters.stt.groq_whisper import GroqWhisperAdapter
         return GroqWhisperAdapter(
             api_key=resolve_env(cfg.get("api_key", "${GROQ_API_KEY}")),
             model=cfg.get("model", "whisper-large-v3-turbo"),
@@ -45,19 +57,19 @@ def build_stt(provider: str, cfg: dict, sample_rate: int = 16000):
 
 def build_llm(provider: str, cfg: dict):
     if provider == "anthropic":
-        from adapters.llm.anthropic_adapter import AnthropicAdapter
+        from fallacy_detector.adapters.llm.anthropic_adapter import AnthropicAdapter
         return AnthropicAdapter(
             api_key=resolve_env(cfg.get("api_key", "${ANTHROPIC_API_KEY}")),
             model=cfg.get("model", "claude-haiku-4-5-20251001"),
         )
     elif provider == "openai":
-        from adapters.llm.openai_adapter import OpenAIAdapter
+        from fallacy_detector.adapters.llm.openai_adapter import OpenAIAdapter
         return OpenAIAdapter(
             api_key=resolve_env(cfg["api_key"]),
             model=cfg.get("model", "gpt-4o-mini"),
         )
     elif provider == "ollama":
-        from adapters.llm.ollama_adapter import OllamaAdapter
+        from fallacy_detector.adapters.llm.ollama_adapter import OllamaAdapter
         return OllamaAdapter(
             model=cfg.get("model", "llama3.2"),
             base_url=cfg.get("base_url", "http://localhost:11434"),
@@ -77,25 +89,25 @@ def build_source(args, pipeline_cfg: dict):
         if not args.file:
             print("Error: --file required with --source file", file=sys.stderr)
             sys.exit(1)
-        from transport.file import FileAudioSource
+        from fallacy_detector.transport.file import FileAudioSource
         return FileAudioSource(args.file, chunk_seconds=chunk_seconds, sample_rate=sample_rate)
     elif source == "stream":
         if not args.url:
             print("Error: --url required with --source stream", file=sys.stderr)
             sys.exit(1)
-        from transport.stream_url import StreamURLAudioSource
+        from fallacy_detector.transport.stream_url import StreamURLAudioSource
         return StreamURLAudioSource(args.url, chunk_seconds=chunk_seconds, sample_rate=sample_rate)
     elif source == "youtube":
         if not args.url:
             print("Error: --url required with --source youtube", file=sys.stderr)
             sys.exit(1)
-        from transport.youtube import YouTubeAudioSource
+        from fallacy_detector.transport.youtube import YouTubeAudioSource
         return YouTubeAudioSource(args.url, chunk_seconds=chunk_seconds, sample_rate=sample_rate)
     elif source == "mic":
-        from transport.microphone import MicrophoneAudioSource
+        from fallacy_detector.transport.microphone import MicrophoneAudioSource
         return MicrophoneAudioSource(chunk_seconds=chunk_seconds, sample_rate=sample_rate)
     elif source == "phone":
-        from transport.phone_client import PhoneClientAudioSource
+        from fallacy_detector.transport.phone_client import PhoneClientAudioSource
         phone_cfg = pipeline_cfg.get("phone", {})
         return PhoneClientAudioSource(
             host=phone_cfg.get("host", "0.0.0.0"),
@@ -109,8 +121,12 @@ def build_source(args, pipeline_cfg: dict):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Real-time logical fallacy detector")
-    parser.add_argument("--config", default="config.yaml")
+    parser = argparse.ArgumentParser(prog="fallacy-detector", description="Real-time logical fallacy detector")
+    parser.add_argument(
+        "--config",
+        default=default_config_path(),
+        help="Config file (default: ./config.yaml if it exists, else the packaged default)",
+    )
     parser.add_argument("--source", choices=["file", "stream", "youtube", "mic", "phone"], default="mic")
     parser.add_argument("--file", help="Path to audio file (with --source file)")
     parser.add_argument("--url", help="URL for --source stream or youtube")
@@ -135,7 +151,7 @@ def main() -> None:
     llm = build_llm(llm_provider, llm_profile)
     source = build_source(args, pipeline_cfg)
 
-    from core.pipeline import Pipeline
+    from fallacy_detector.core.pipeline import Pipeline
     pipeline = Pipeline(
         source=source,
         stt=stt,

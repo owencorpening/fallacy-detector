@@ -3,9 +3,9 @@ import struct
 import numpy as np
 import pytest
 
-from adapters.llm.base import LLMAdapter
-from adapters.stt.base import STTAdapter
-from core.fallacies import FallacyResult
+from fallacy_detector.adapters.llm.base import LLMAdapter
+from fallacy_detector.adapters.stt.base import STTAdapter
+from fallacy_detector.core.fallacies import FallacyResult
 
 
 def make_wav(path: str, duration_seconds: float = 10.0, sample_rate: int = 16000) -> None:
@@ -44,10 +44,15 @@ class FixedLLM(LLMAdapter):
     def __init__(self, result: FallacyResult | None):
         self._result = result
         self.calls: list[tuple[str, list[str]]] = []
+        self.batch_calls: list[str] = []
 
     def classify(self, transcript: str, context: list[str]) -> FallacyResult | None:
         self.calls.append((transcript, context))
         return self._result
+
+    def classify_all(self, transcript: str) -> list[FallacyResult]:
+        self.batch_calls.append(transcript)
+        return [self._result] if self._result else []
 
 
 @pytest.fixture

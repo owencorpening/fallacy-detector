@@ -2,7 +2,7 @@ from collections.abc import Iterator
 import av
 import numpy as np
 
-from transport.base import AudioSource
+from fallacy_detector.transport.base import AudioSource
 
 
 class FileAudioSource(AudioSource):

@@ -7,9 +7,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import numpy as np
 import pytest
 
-from core.pipeline import Pipeline
-from core.fallacies import FallacyResult
-from transport.file import FileAudioSource
+from fallacy_detector.core.pipeline import Pipeline
+from fallacy_detector.core.fallacies import FallacyResult
+from fallacy_detector.transport.file import FileAudioSource
 from tests.conftest import FixedSTT, FixedLLM
 
 

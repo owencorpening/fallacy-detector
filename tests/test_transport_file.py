@@ -5,7 +5,7 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from transport.file import FileAudioSource
+from fallacy_detector.transport.file import FileAudioSource
 
 SAMPLE_RATE = 16000
 CHUNK_SECONDS = 5
