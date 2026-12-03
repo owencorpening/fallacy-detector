@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fallacy-detector"
-version = "0.1.1"
+version = "0.1.2"
 description = "Flags logical fallacies in live audio, YouTube and transcripts"
 readme = "README.md"
 license = "MIT"
