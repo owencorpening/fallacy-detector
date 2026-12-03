@@ -17,23 +17,33 @@ Audio comes from a microphone, local file, HTTP stream, or YouTube URL. Transcri
 ## Quick start
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+pip install fallacy-detector
+fallacy-detector --help
 export ANTHROPIC_API_KEY=sk-ant-...
-.venv/bin/python main.py                   # mic input, default config
+fallacy-detector                           # mic input, default config
+```
+
+For development, clone the repo and install it editable, with pytest:
+
+```bash
+git clone https://github.com/owencorpening/fallacy-detector.git
+cd fallacy-detector
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q
 ```
 
 ## Audio sources
 
 | Source | Flag | Example |
 | ------ | ---- | ------- |
-| Microphone (default) | `--source mic` | `.venv/bin/python main.py` |
-| Local file | `--source file --file path/to/audio.wav` | `.venv/bin/python main.py --source file --file debate.mp3` |
-| HTTP stream | `--source stream --url <url>` | `.venv/bin/python main.py --source stream --url http://...` |
-| YouTube | `--source youtube --url <url>` | `.venv/bin/python main.py --source youtube --url https://youtu.be/...` |
+| Microphone (default) | `--source mic` | `fallacy-detector` |
+| Local file | `--source file --file path/to/audio.wav` | `fallacy-detector --source file --file debate.mp3` |
+| HTTP stream | `--source stream --url <url>` | `fallacy-detector --source stream --url http://...` |
+| YouTube | `--source youtube --url <url>` | `fallacy-detector --source youtube --url https://youtu.be/...` |
 
 ## Configuration
 
-All options live in `config.yaml`. The defaults use local Whisper (`tiny` model) and Anthropic Claude Haiku — fast and free-tier friendly.
+All options live in `config.yaml`. `fallacy-detector` reads `./config.yaml` if there is one in the current folder, otherwise the default config that ships with the package; `--config path/to/file.yaml` picks another. The defaults use local Whisper (`tiny` model) and Anthropic Claude Haiku — fast and free-tier friendly.
 
 ```yaml
 stt:

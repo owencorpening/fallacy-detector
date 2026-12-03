@@ -1,7 +1,7 @@
 import anthropic
-from adapters.llm.base import LLMAdapter
-from core.classifier import build_batch_prompt, build_prompt, parse_batch_response, parse_response
-from core.fallacies import FallacyResult
+from fallacy_detector.adapters.llm.base import LLMAdapter
+from fallacy_detector.core.classifier import build_batch_prompt, build_prompt, parse_batch_response, parse_response
+from fallacy_detector.core.fallacies import FallacyResult
 
 
 class AnthropicAdapter(LLMAdapter):

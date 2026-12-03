@@ -10,8 +10,8 @@ This project uses a local venv at `.venv/`. Always use it — never the system P
 # install / sync deps
 .venv/bin/pip install -r requirements.txt
 
-# run
-.venv/bin/python main.py
+# run (the editable install puts the command in the venv)
+.venv/bin/fallacy-detector
 
 # test
 .venv/bin/python -m pytest tests/
@@ -27,24 +27,28 @@ Adapter pattern throughout — all providers are swappable via `config.yaml`.
 
 ```
 fallacy-detector/
-  adapters/
-    llm/           # LLMAdapter base + anthropic_adapter, openai_adapter (stub)
-    stt/           # STTAdapter base + whisper_local, openai_whisper (stub)
-  core/
-    pipeline.py    # audio capture → STT → LLM → stdout
-    fallacies.py   # FallacyDefinition, FallacyResult, top-10 definitions + examples
-    classifier.py  # prompt builder + response parser
-  config.yaml      # active providers, model sizes, chunk_seconds
-  main.py          # CLI entry point
+  fallacy_detector/      # the package (published to PyPI as fallacy-detector)
+    adapters/
+      llm/               # LLMAdapter base + anthropic_adapter, openai_adapter (stub)
+      stt/               # STTAdapter base + whisper_local, openai_whisper (stub)
+    core/
+      pipeline.py        # audio capture → STT → LLM → stdout
+      fallacies.py       # FallacyDefinition, FallacyResult, top-10 definitions + examples
+      classifier.py      # prompt builder + response parser
+    transport/           # audio sources: mic, file, stream, YouTube, phone
+    cli.py               # CLI entry point (the fallacy-detector command)
+    default_config.yaml  # shipped config, used when there's no ./config.yaml
+  config.yaml            # local config; keep default_config.yaml in step with it
+  pyproject.toml
 ```
 
 ## Running
 
 ```bash
-pip install -r requirements.txt
+pip install fallacy-detector            # or, from a clone: pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-...
-python main.py                        # uses config.yaml defaults
-python main.py --config myconfig.yaml
+fallacy-detector                        # ./config.yaml if present, else the packaged default
+fallacy-detector --config myconfig.yaml
 ```
 
 Output: one line per detected fallacy, suppressed if clean.
@@ -55,19 +59,19 @@ Output: one line per detected fallacy, suppressed if clean.
 ## Extending
 
 ### Add a new LLM provider
-1. Create `adapters/llm/myprovider_adapter.py` subclassing `LLMAdapter`
+1. Create `fallacy_detector/adapters/llm/myprovider_adapter.py` subclassing `LLMAdapter`
 2. Implement `classify(transcript, context) → FallacyResult | None`
-3. Add the provider name to `build_llm()` in `main.py`
+3. Add the provider name to `build_llm()` in `fallacy_detector/cli.py`
 4. Set `llm.provider: myprovider` in `config.yaml`
 
 ### Add a new STT provider
-1. Create `adapters/stt/myprovider.py` subclassing `STTAdapter`
+1. Create `fallacy_detector/adapters/stt/myprovider.py` subclassing `STTAdapter`
 2. Implement `transcribe(audio_chunk: np.ndarray) → str`
-3. Add the provider name to `build_stt()` in `main.py`
+3. Add the provider name to `build_stt()` in `fallacy_detector/cli.py`
 4. Set `stt.provider: myprovider` in `config.yaml`
 
 ### Add or tune fallacies
-Edit `core/fallacies.py` — the `FALLACIES` list drives both the prompt and the parser.
+Edit `fallacy_detector/core/fallacies.py` — the `FALLACIES` list drives both the prompt and the parser.
 
 ## Config reference
 

@@ -4,9 +4,9 @@ import threading
 import time
 import numpy as np
 
-from adapters.llm.base import LLMAdapter
-from adapters.stt.base import STTAdapter
-from transport.base import AudioSource
+from fallacy_detector.adapters.llm.base import LLMAdapter
+from fallacy_detector.adapters.stt.base import STTAdapter
+from fallacy_detector.transport.base import AudioSource
 
 
 def _err(msg: str) -> None:

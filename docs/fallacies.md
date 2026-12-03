@@ -1,6 +1,6 @@
 # Fallacies detected
 
-The detector watches for 10 common informal fallacies. Each is defined in `core/fallacies.py` and included verbatim in every LLM prompt.
+The detector watches for 10 common informal fallacies. Each is defined in `fallacy_detector/core/fallacies.py` and included verbatim in every LLM prompt.
 
 ---
 

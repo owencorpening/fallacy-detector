@@ -3,9 +3,9 @@ import struct
 import numpy as np
 import pytest
 
-from adapters.llm.base import LLMAdapter
-from adapters.stt.base import STTAdapter
-from core.fallacies import FallacyResult
+from fallacy_detector.adapters.llm.base import LLMAdapter
+from fallacy_detector.adapters.stt.base import STTAdapter
+from fallacy_detector.core.fallacies import FallacyResult
 
 
 def make_wav(path: str, duration_seconds: float = 10.0, sample_rate: int = 16000) -> None:

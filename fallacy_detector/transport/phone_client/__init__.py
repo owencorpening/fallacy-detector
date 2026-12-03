@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import numpy as np
 
-from transport.base import AudioSource
+from fallacy_detector.transport.base import AudioSource
 
 
 def _local_ip() -> str:

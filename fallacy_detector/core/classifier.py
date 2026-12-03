@@ -1,4 +1,4 @@
-from core.fallacies import FALLACIES, FallacyResult
+from fallacy_detector.core.fallacies import FALLACIES, FallacyResult
 import json
 
 

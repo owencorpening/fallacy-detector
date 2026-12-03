@@ -1,5 +1,5 @@
 import numpy as np
-from adapters.stt.base import STTAdapter
+from fallacy_detector.adapters.stt.base import STTAdapter
 
 
 class OpenAIWhisperAdapter(STTAdapter):

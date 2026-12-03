@@ -4,8 +4,8 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from core.classifier import build_prompt, parse_response
-from core.fallacies import FALLACIES, FallacyResult
+from fallacy_detector.core.classifier import build_prompt, parse_response
+from fallacy_detector.core.fallacies import FALLACIES, FallacyResult
 
 
 # --- parse_response ---

@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from core.fallacies import FallacyResult
+from fallacy_detector.core.fallacies import FallacyResult
 
 
 class LLMAdapter(ABC):

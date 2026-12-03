@@ -1,5 +1,5 @@
-from adapters.llm.base import LLMAdapter
-from core.fallacies import FallacyResult
+from fallacy_detector.adapters.llm.base import LLMAdapter
+from fallacy_detector.core.fallacies import FallacyResult
 
 
 class OpenAIAdapter(LLMAdapter):

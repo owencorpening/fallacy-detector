@@ -9,10 +9,19 @@
 ## Install
 
 ```bash
-git clone <repo-url>
+pip install fallacy-detector
+fallacy-detector --help
+```
+
+It runs with the default config that ships with the package. To change settings, copy [config.yaml](../config.yaml) into the folder you run it from (it's read from `./config.yaml` when present), or pass `--config path/to/file.yaml`.
+
+### For development
+
+```bash
+git clone https://github.com/owencorpening/fallacy-detector.git
 cd fallacy-detector
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements.txt   # editable install, plus pytest
 ```
 
 `faster-whisper` will download the Whisper model on first run (~75 MB for `tiny`). This is cached locally and only happens once.
@@ -28,7 +37,7 @@ Add that to your shell profile (`~/.bashrc`, `~/.zshrc`) to avoid re-entering it
 ## First run
 
 ```bash
-.venv/bin/python main.py
+fallacy-detector
 ```
 
 The tool starts listening on your default microphone. Speak a sentence — try something like:
@@ -48,7 +57,7 @@ Nothing is printed for clean audio. `Ctrl+C` to stop.
 If you don't want to use your mic, point it at a local audio file:
 
 ```bash
-.venv/bin/python main.py --source file --file path/to/audio.mp3
+fallacy-detector --source file --file path/to/audio.mp3
 ```
 
 Supported formats: anything `ffmpeg` can decode (mp3, wav, m4a, ogg, flac, etc.).
@@ -58,7 +67,7 @@ Supported formats: anything `ffmpeg` can decode (mp3, wav, m4a, ogg, flac, etc.)
 Pass any public YouTube URL to analyze it without downloading:
 
 ```bash
-.venv/bin/python main.py --source youtube --url "https://www.youtube.com/watch?v=..."
+fallacy-detector --source youtube --url "https://www.youtube.com/watch?v=..."
 ```
 
 Audio streams in real time — output appears chunk by chunk as it plays through.
