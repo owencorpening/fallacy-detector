@@ -12,7 +12,7 @@ from fallacy_detector.core.fallacies import FALLACIES, FallacyResult
 
 def test_parse_valid_result():
     raw = '{"fallacy": "Straw Man", "confidence": 0.91, "trigger_phrase": "so you want to ban all guns"}'
-    result = parse_response(raw)
+    result = parse_response(raw, "So you want to ban all guns? That's absurd.")
     assert isinstance(result, FallacyResult)
     assert result.name == "Straw Man"
     assert result.confidence == 0.91
@@ -20,28 +20,28 @@ def test_parse_valid_result():
 
 
 def test_parse_null_string():
-    assert parse_response("null") is None
+    assert parse_response("null", "any transcript") is None
 
 
 def test_parse_empty_string():
-    assert parse_response("") is None
+    assert parse_response("", "any transcript") is None
 
 
 def test_parse_whitespace_null():
-    assert parse_response("  null  ") is None
+    assert parse_response("  null  ", "any transcript") is None
 
 
 def test_parse_invalid_json_returns_none():
-    assert parse_response("not json at all") is None
+    assert parse_response("not json at all", "any transcript") is None
 
 
 def test_parse_missing_key_returns_none():
-    assert parse_response('{"fallacy": "Straw Man"}') is None
+    assert parse_response('{"fallacy": "Straw Man"}', "any transcript") is None
 
 
 def test_parse_confidence_as_string():
     raw = '{"fallacy": "Ad Hominem", "confidence": "0.75", "trigger_phrase": "he went bankrupt"}'
-    result = parse_response(raw)
+    result = parse_response(raw, "Don't trust him, he went bankrupt twice.")
     assert result.confidence == 0.75
 
 
