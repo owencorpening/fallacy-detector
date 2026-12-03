@@ -19,7 +19,10 @@ Three layers, from tightest to the one that can't fail:
 2. **The Console spend limit:** a monthly limit set on Anthropic's side.
 3. **Prepaid credit with auto-reload off:** the real bill can't go past what's loaded, whatever the code does.
 
-The Worker's numbers are estimates from token counts, so they run slightly high, never low. At the assumed prices
+The Worker's numbers are estimates from token counts, so they normally run slightly high. One rare case runs low: if the
+connection drops partway through Claude's answer, the Anthropic SDK (1.17.0 and later) sends that part again, and
+Anthropic bills both calls while the Worker counts only the one it receives, so that check is undercounted by one
+part's cost (under a cent). The Console spend limit and the prepaid credit still cap the real bill. At the assumed prices
 (below) the sample debate costs about $0.004 and a full 30,000-character text about $0.04, so $0.25 a day is roughly
 60 sample-sized checks, or 6 full-length ones.
 
