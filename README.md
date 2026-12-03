@@ -19,15 +19,29 @@ Real-time CLI tool that listens to audio, transcribes it, and flags logical fall
 
 Audio comes from a microphone, local file, HTTP stream, or YouTube URL. By default, transcription runs on Groq's hosted Whisper and classification on Anthropic's Claude; local Whisper and a local Ollama model are the alternatives. All three are swappable via `config.yaml`.
 
-## Quick start
+## Install
+
+```bash
+pipx install fallacy-detector
+```
+
+or, with uv: `uv tool install fallacy-detector`
+
+On Linux, live microphone input needs PortAudio: `sudo apt install libportaudio2` (macOS and Windows: nothing extra).
+
+```bash
+export GROQ_API_KEY=gsk_...                # transcription (default: groq)
+export ANTHROPIC_API_KEY=sk-ant-...        # classification (default: anthropic)
+fallacy-detector --help
+```
+
+Or into an existing environment:
 
 ```bash
 pip install fallacy-detector
-fallacy-detector --help
-export GROQ_API_KEY=gsk_...                # transcription (default: groq)
-export ANTHROPIC_API_KEY=sk-ant-...        # classification (default: anthropic)
-fallacy-detector                           # mic input, default config
 ```
+
+No install? Try the browser demo <!-- demo link -->
 
 For development, clone the repo and install it editable, with pytest:
 

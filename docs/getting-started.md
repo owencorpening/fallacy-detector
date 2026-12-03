@@ -2,16 +2,33 @@
 
 ## Prerequisites
 
-- Python 3.10+
-- An [Anthropic API key](https://console.anthropic.com/) (free tier works)
+- Python 3.10+ and [pipx](https://pipx.pypa.io/) (or [uv](https://docs.astral.sh/uv/))
+- A [Groq API key](https://console.groq.com/keys) for transcription and an [Anthropic API key](https://console.anthropic.com/) for classification (the defaults)
 - A working microphone (for live input) or an audio file to test with
 
 ## Install
 
 ```bash
-pip install fallacy-detector
+pipx install fallacy-detector
+```
+
+or, with uv: `uv tool install fallacy-detector`
+
+On Linux, live microphone input needs PortAudio: `sudo apt install libportaudio2` (macOS and Windows: nothing extra).
+
+```bash
+export GROQ_API_KEY=gsk_...                # transcription (default: groq)
+export ANTHROPIC_API_KEY=sk-ant-...        # classification (default: anthropic)
 fallacy-detector --help
 ```
+
+Or into an existing environment:
+
+```bash
+pip install fallacy-detector
+```
+
+No install? Try the browser demo <!-- demo link -->
 
 It runs with the default config that ships with the package. To change settings, copy [config.yaml](../config.yaml) into the folder you run it from (it's read from `./config.yaml` when present), or pass `--config path/to/file.yaml`.
 
@@ -24,15 +41,16 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt   # editable install, plus pytest
 ```
 
-`faster-whisper` will download the Whisper model on first run (~75 MB for `tiny`). This is cached locally and only happens once.
+With `--stt whisper-local`, `faster-whisper` downloads the Whisper model on first run (~75 MB for `tiny`). It's cached locally, so that only happens once.
 
-## Set your API key
+## Set your API keys
 
 ```bash
+export GROQ_API_KEY=gsk_...
 export ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-Add that to your shell profile (`~/.bashrc`, `~/.zshrc`) to avoid re-entering it each session.
+Add both to your shell profile (`~/.bashrc`, `~/.zshrc`) to avoid re-entering them each session.
 
 ## First run
 
@@ -78,13 +96,13 @@ Audio streams in real time — output appears chunk by chunk as it plays through
 
 **`sounddevice` error on startup** — your system may need `portaudio`:
 ```bash
-sudo apt install portaudio19-dev   # Ubuntu/Debian
+sudo apt install libportaudio2     # Ubuntu/Debian
 brew install portaudio             # macOS
 ```
 
 **Slow first response** — the Whisper model loads into memory on the first chunk. Subsequent chunks are faster.
 
-**API key error** — confirm the variable is exported in the current shell session: `echo $ANTHROPIC_API_KEY`.
+**API key error** — confirm both variables are exported in the current shell session: `echo $GROQ_API_KEY $ANTHROPIC_API_KEY`.
 
 ## Next steps
 
