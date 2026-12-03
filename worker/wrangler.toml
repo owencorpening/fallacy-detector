@@ -1,0 +1,29 @@
+# Fallacy Detector Worker. Secrets (never put them here): ANTHROPIC_API_KEY, STATS_TOKEN.
+name = "fallacy-detector"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Workers Logs stay off: nothing about requests is kept.
+[observability]
+enabled = false
+
+[vars]
+ALLOWED_ORIGINS = "https://owensappliedthinking.com"
+MODEL = "claude-haiku-4-5"
+# Prices in dollars per million tokens. Check them on Anthropic's pricing page.
+PRICE_IN_PER_MTOK = "1"
+PRICE_OUT_PER_MTOK = "5"
+# Spending caps in dollars, estimated from tokens used and rounded up.
+DAILY_CAP_USD = "0.25"
+MONTHLY_CAP_USD = "3"
+# Checks one visitor (one IP address) can run.
+VISITOR_RUNS_PER_HOUR = "10"
+VISITOR_RUNS_PER_DAY = "30"
+
+[[durable_objects.bindings]]
+name = "BUDGET"
+class_name = "Budget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Budget"]

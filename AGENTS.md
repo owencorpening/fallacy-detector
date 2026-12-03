@@ -39,6 +39,7 @@ fallacy-detector/
     cli.py               # CLI entry point (the fallacy-detector command)
     default_config.yaml  # shipped config, used when there's no ./config.yaml
   config.yaml            # local config; keep default_config.yaml in step with it
+  worker/                # Cloudflare Worker for the site's web demo (JS; npm test). See docs/demo-worker.md
   pyproject.toml
 ```
 
