@@ -1,0 +1,100 @@
+# Web demo Worker
+
+The Fallacy Detector page on owensappliedthinking.com sends the visitor's text to a small Cloudflare Worker
+([`worker/`](../worker/)). The Worker asks Claude Haiku on my Anthropic key and sends back the flags. The key lives
+only in the Worker. When the free budget is used up, or anything fails, the page hands the visitor a ready-made
+prompt to paste into their own Claude or ChatGPT instead, so it never just breaks.
+
+- Worker: `https://fallacy-detector.owencorpening.workers.dev` (deployed 2026-12-03)
+- Same 10 fallacies, prompt and answer shape as the CLI and the browser demo ([`worker/src/analyze.js`](../worker/src/analyze.js))
+- Routes: `POST /analyze` (from the site only), `GET /stats` (needs the stats token), `GET /health`
+
+## How the money is capped
+
+Three layers, from tightest to the one that can't fail:
+
+1. **The Worker's own caps:** $0.25 per UTC day and $3 per calendar month. Before each check it holds the worst-case
+   cost (every token at list price, rounded up), and refuses the check if that would cross either cap. Afterwards it
+   swaps the hold for the real cost. One visitor (IP address) also gets at most 10 checks an hour and 30 a day.
+2. **The Console spend limit:** a monthly limit set on Anthropic's side.
+3. **Prepaid credit with auto-reload off:** the real bill can't go past what's loaded, whatever the code does.
+
+The Worker's numbers are estimates from token counts, so they run slightly high, never low. At the assumed prices
+(below) the sample debate costs about $0.004 and a full 30,000-character text about $0.04, so $0.25 a day is roughly
+60 sample-sized checks, or 6 full-length ones.
+
+**Price assumptions:** Claude Haiku 4.5 at $1 per million input tokens and $5 per million output tokens, set in
+`worker/wrangler.toml` (`PRICE_IN_PER_MTOK`, `PRICE_OUT_PER_MTOK`). They weren't checked against Anthropic's pricing
+page (https://www.anthropic.com/pricing) when this was written; check them there and change them if they differ.
+
+## Secrets
+
+Two Worker secrets, never in `wrangler.toml` or this repo. Cloudflare never shows a secret again once it's set; to
+change one, set it again.
+
+- `ANTHROPIC_API_KEY`: an Anthropic Console key named `fallacy-detector-demo`.
+- `STATS_TOKEN`: a long random password. It unlocks `/stats`, and the Worker also uses it as the secret salt when it
+  hashes visitor IPs for the per-visitor limits, so it must be set even if you never check `/stats`. Changing it only
+  restarts that day's per-visitor counts; the spending caps are unaffected.
+
+To replace the stats token (lost, or seen somewhere it shouldn't be), in `worker/`:
+
+```sh
+TOKEN=$(openssl rand -hex 24)
+echo "$TOKEN"     # save it in the password manager
+printf %s "$TOKEN" | npx wrangler secret put STATS_TOKEN
+curl -s https://fallacy-detector.owencorpening.workers.dev/stats -H "Authorization: Bearer $TOKEN"
+```
+
+## Watch the spending
+
+```sh
+curl -s https://fallacy-detector.owencorpening.workers.dev/stats -H "Authorization: Bearer <stats token>"
+```
+
+It shows today's and this month's estimated spend, how many checks ran, how many were turned away, and whether either
+cap is hit. Without the right token it answers `{"error":"not_found"}`. Check the Anthropic Console's **Usage** page now
+and then too: that's the real bill, and it should sit at or a little under what `/stats` says.
+
+## Changing or stopping it
+
+All from `worker/` (`npm ci` once first):
+
+- **Change a cap:** edit `DAILY_CAP_USD` or `MONTHLY_CAP_USD` in `wrangler.toml`, then `npx wrangler deploy`.
+- **Pause the free checks** (the page then always offers the copy-the-prompt mode): set `DAILY_CAP_USD = "0"` and deploy.
+- **Emergency stop:** delete the key in the Anthropic Console. Nothing can be charged after that.
+- **Another site address:** the Worker answers only pages from `ALLOWED_ORIGINS` (`https://owensappliedthinking.com`).
+  If the site is also served from `www.`, add it there (comma-separated) and deploy.
+- **Cheaper model:** Claude Haiku 5.5 was listed (from memory, unchecked) at $0.10/$0.50 per million tokens. To try it,
+  set `MODEL = "claude-haiku-5-5"`, `PRICE_IN_PER_MTOK = "0.1"`, `PRICE_OUT_PER_MTOK = "0.5"` and deploy, then run the
+  sample check below and compare the flags before keeping it. Its flags haven't been tested.
+
+## Tests
+
+```sh
+cd worker && npm ci && npm test
+```
+
+13 tests with Claude stubbed out (no network, no key, no money): chunking, reply parsing, the caps, in-flight holds,
+per-visitor limits, hashing, failures and `/stats`. They aren't in CI.
+
+## Setting it up from scratch
+
+Only needed on a new Cloudflare or Anthropic account. Node.js 18 or newer.
+
+1. **Anthropic Console** (https://console.anthropic.com, separate from claude.ai): buy a small prepaid credit with
+   auto-reload off; set a monthly spend limit a little above the Worker's cap (for example $5); create a key named
+   `fallacy-detector-demo`.
+2. **Cloudflare** (free plan): open **Workers & Pages** once so Cloudflare sets up the `*.workers.dev` subdomain.
+3. In `worker/`: `npm ci`, `npm test`, `npx wrangler login`, then `npx wrangler deploy`. Deploy prints the Worker URL.
+4. Set both secrets: `npx wrangler secret put ANTHROPIC_API_KEY`, then the stats token as above.
+5. Check it:
+   ```sh
+   curl -s https://fallacy-detector.<subdomain>.workers.dev/health
+   # {"ok":true,"model":"claude-haiku-4-5"}
+   curl -s -X POST https://fallacy-detector.<subdomain>.workers.dev/analyze -H "Origin: https://owensappliedthinking.com" -H "content-type: application/json" -d '{"text":"Ray: Dana does not even own a car, so why should anyone listen to her about traffic? Everybody I talk to is against it, so the whole town is against it."}'
+   ```
+   Expect `"flags":[...]` with an Ad Hominem and a Hasty Generalization or Bandwagon (costs well under a cent).
+   `"reason":"key_problem"` means the key is wrong or the credit hasn't landed. The same command without the Origin
+   header must give `{"error":"origin_not_allowed"}`.
+6. Point the site page's `WORKER_URL` at the new address.

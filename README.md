@@ -111,6 +111,7 @@ Definitions and examples: [docs/fallacies.md](https://github.com/owencorpening/f
 - [Config reference](https://github.com/owencorpening/fallacy-detector/blob/master/docs/config.md) — all config options
 - [Fallacies](https://github.com/owencorpening/fallacy-detector/blob/master/docs/fallacies.md) — what's detected and how
 - [Extending](https://github.com/owencorpening/fallacy-detector/blob/master/docs/extending.md) — adding providers and fallacies
+- [Web demo Worker](https://github.com/owencorpening/fallacy-detector/blob/master/docs/demo-worker.md) — the Cloudflare Worker behind the site's demo page: spending caps, secrets, how to change or stop it
 
 ## License
 
