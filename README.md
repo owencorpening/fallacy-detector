@@ -41,7 +41,7 @@ Or into an existing environment:
 pip install fallacy-detector
 ```
 
-No install? [Try the browser demo](https://claude.ai/artifact/P2swDw2ke3JHoWsQze52k1) (needs a free Claude account).
+No install? [Try the browser demo](https://owensappliedthinking.com/tools/fallacy-detector/) (free, no account needed).
 
 For development, clone the repo and install it editable, with pytest:
 
