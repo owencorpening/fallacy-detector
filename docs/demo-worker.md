@@ -40,19 +40,34 @@ change one, set it again.
   hashes visitor IPs for the per-visitor limits, so it must be set even if you never check `/stats`. Changing it only
   restarts that day's per-visitor counts; the spending caps are unaffected.
 
-To replace the stats token (lost, or seen somewhere it shouldn't be), in `worker/`:
+The stats token is kept in the desktop keyring (service `fallacy-detector`, account `stats-token`, label "Fallacy
+Detector stats token"), like the stats dashboard's keys, so `fd-stats` can read it and nobody has to copy it around.
+To see it: `secret-tool lookup service fallacy-detector account stats-token`, or the Passwords and Keys app.
+
+To replace it (lost, or seen somewhere it shouldn't be), in `worker/`:
 
 ```sh
 TOKEN=$(openssl rand -hex 24)
-echo "$TOKEN"     # save it in the password manager
+printf %s "$TOKEN" | secret-tool store --label="Fallacy Detector stats token" service fallacy-detector account stats-token
 printf %s "$TOKEN" | npx wrangler secret put STATS_TOKEN
-curl -s https://fallacy-detector.owencorpening.workers.dev/stats -H "Authorization: Bearer $TOKEN"
+fd-stats
 ```
+
+The value goes through stdin both times, so it never shows on screen or in shell history. `fd-stats` should print the
+spend figures; `{"error":"not_found"}` means the keyring and the Worker hold different values, so run the four lines
+again.
 
 ## Watch the spending
 
 ```sh
-curl -s https://fallacy-detector.owencorpening.workers.dev/stats -H "Authorization: Bearer <stats token>"
+fd-stats
+```
+
+`fd-stats` is a shell function in the dotfiles repo (`zshrc`). It reads the token from the keyring and runs:
+
+```sh
+curl -s https://fallacy-detector.owencorpening.workers.dev/stats \
+  -H "Authorization: Bearer $(secret-tool lookup service fallacy-detector account stats-token)" | jq .
 ```
 
 It shows today's and this month's estimated spend, how many checks ran, how many were turned away, and whether either
