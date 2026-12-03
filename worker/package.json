@@ -7,9 +7,9 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.16.0"
+    "@anthropic-ai/sdk": "1.17.0"
   },
   "devDependencies": {
-    "wrangler": "4.170.0"
+    "wrangler": "4.171.0"
   }
 }
