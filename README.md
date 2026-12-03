@@ -70,6 +70,10 @@ Definitions and examples: [docs/fallacies.md](docs/fallacies.md)
 - [Fallacies](docs/fallacies.md) — what's detected and how
 - [Extending](docs/extending.md) — adding providers and fallacies
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 ---
 
 <sub>**AN OAT TOOL** from [Owen's Applied Thinking](https://owensappliedthinking.com/): *Where reasoning meets the real world.*</sub>
