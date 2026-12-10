@@ -5,7 +5,7 @@
 
 # Fallacy Detector
 
-[![PyPI](https://img.shields.io/pypi/v/fallacy-detector?color=6E2A35)](https://pypi.org/project/fallacy-detector/)
+[![PyPI](https://img.shields.io/pypi/v/fallacy-detector?color=3B5B8C)](https://pypi.org/project/fallacy-detector/)
 [![Python](https://img.shields.io/pypi/pyversions/fallacy-detector)](https://pypi.org/project/fallacy-detector/)
 [![Tests](https://github.com/owencorpening/fallacy-detector/actions/workflows/test.yml/badge.svg)](https://github.com/owencorpening/fallacy-detector/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/owencorpening/fallacy-detector/blob/master/LICENSE)
