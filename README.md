@@ -111,7 +111,15 @@ Definitions and examples: [docs/fallacies.md](https://github.com/owencorpening/f
 - [Config reference](https://github.com/owencorpening/fallacy-detector/blob/master/docs/config.md) — all config options
 - [Fallacies](https://github.com/owencorpening/fallacy-detector/blob/master/docs/fallacies.md) — what's detected and how
 - [Extending](https://github.com/owencorpening/fallacy-detector/blob/master/docs/extending.md) — adding providers and fallacies
+- [Alternatives](https://github.com/owencorpening/fallacy-detector/blob/master/docs/competitors.md) — how it compares with other tools
 - [Web demo Worker](https://github.com/owencorpening/fallacy-detector/blob/master/docs/demo-worker.md) — the Cloudflare Worker behind the site's demo page: spending caps, secrets, how to change or stop it
+
+## Alternatives
+
+- To check a written transcript once, a general chatbot such as ChatGPT or Claude needs nothing installed.
+- To see results over the video you're watching, real_time_fallacy_detection shows them in an on-screen overlay.
+
+See [docs/competitors.md](https://github.com/owencorpening/fallacy-detector/blob/master/docs/competitors.md) for a sourced comparison.
 
 ## License
 
