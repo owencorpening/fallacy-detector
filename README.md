@@ -5,10 +5,7 @@
 
 # Fallacy Detector
 
-[![PyPI](https://img.shields.io/pypi/v/fallacy-detector?color=3B5B8C)](https://pypi.org/project/fallacy-detector/)
-[![Python](https://img.shields.io/pypi/pyversions/fallacy-detector)](https://pypi.org/project/fallacy-detector/)
-[![Tests](https://github.com/owencorpening/fallacy-detector/actions/workflows/test.yml/badge.svg)](https://github.com/owencorpening/fallacy-detector/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/owencorpening/fallacy-detector/blob/master/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/fallacy-detector)](https://pypi.org/project/fallacy-detector/) [![tests](https://img.shields.io/github/actions/workflow/status/owencorpening/fallacy-detector/test.yml?label=tests)](https://github.com/owencorpening/fallacy-detector/actions/workflows/test.yml) [![license](https://img.shields.io/github/license/owencorpening/fallacy-detector)](https://github.com/owencorpening/fallacy-detector/blob/master/LICENSE) [![status](https://img.shields.io/badge/status-stable-green)](https://github.com/owencorpening/fallacy-detector)
 
 Real-time CLI tool that listens to audio, transcribes it, and flags logical fallacies as they happen.
 
